@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0F6E56">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>OT Tracker Pro</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230F6E56'/%3E%3Ctext x='50' y='65' font-size='50' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E2%8F%B1%3C/text%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#F1EFE8;color:#2C2C2A;min-height:100vh;-webkit-text-size-adjust:100%}
+body{padding-bottom:env(safe-area-inset-bottom);padding-top:env(safe-area-inset-top)}
+:root{
+  --c1:#1D9E75;--c1l:#E1F5EE;--c1d:#0F6E56;
+  --c2:#378ADD;--c2l:#E6F1FB;
+  --warn:#BA7517;--warnl:#FAEEDA;
+  --danger:#E24B4A;--dangerl:#FCEBEB;
+  --bg-primary:#FFFFFF;--bg-secondary:#F1EFE8;--bg-tertiary:#E8E5DC;
+  --text-primary:#2C2C2A;--text-secondary:#5F5E5A;--text-tertiary:#888780;
+  --border-tertiary:rgba(44,44,42,0.15);--border-secondary:rgba(44,44,42,0.3);
+  --radius-md:8px;--radius-lg:12px;--radius-xl:16px;
+}
+@media (prefers-color-scheme: dark){
+  html,body{background:#1a1a18;color:#F1EFE8}
+  :root{
+    --bg-primary:#26241f;--bg-secondary:#1f1e1a;--bg-tertiary:#2c2a25;
+    --text-primary:#F1EFE8;--text-secondary:#B4B2A9;--text-tertiary:#888780;
+    --border-tertiary:rgba(241,239,232,0.12);--border-secondary:rgba(241,239,232,0.22);
+    --c1l:#0d2a22;--c1d:#5DCAA5;
+    --warnl:#3a2a0d;--warn:#FAC775;
+    --dangerl:#3a1414;
+  }
+}
+.app{max-width:480px;margin:0 auto;padding:12px;min-height:100vh}
+.lock-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:90vh;gap:20px;padding:20px}
+.lock-icon{width:72px;height:72px;border-radius:50%;background:var(--c1l);display:flex;align-items:center;justify-content:center;color:var(--c1d);font-size:32px}
+.lock-title{font-size:22px;font-weight:600;color:var(--text-primary)}
+.lock-sub{font-size:14px;color:var(--text-secondary)}
+.pw-input-wrap{display:flex;gap:8px;width:100%;max-width:320px}
+.form-input,select,.settings-input{padding:12px 14px;border:1px solid var(--border-secondary);border-radius:var(--radius-md);font-size:16px;background:var(--bg-primary);color:var(--text-primary);width:100%}
+.form-input:focus,select:focus{outline:none;border-color:var(--c1)}
+.btn-primary{padding:13px 20px;background:var(--c1);color:#fff;border:none;border-radius:var(--radius-md);font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+.btn-primary:active{background:var(--c1d);transform:scale(0.98)}
+.btn-secondary{padding:10px 16px;background:transparent;color:var(--text-secondary);border:1px solid var(--border-secondary);border-radius:var(--radius-md);font-size:13px;cursor:pointer}
+.btn-danger{padding:10px 16px;background:transparent;color:var(--danger);border:1px solid var(--danger);border-radius:var(--radius-md);font-size:13px;cursor:pointer}
+.pw-error{font-size:13px;color:var(--danger);min-height:18px;text-align:center}
+.header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--bg-primary);border:1px solid var(--border-tertiary);border-radius:var(--radius-lg);margin-bottom:12px}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-logo{width:40px;height:40px;border-radius:var(--radius-md);background:var(--c1);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+.header-title{font-size:16px;font-weight:600;color:var(--text-primary)}
+.header-sub{font-size:12px;color:var(--text-secondary)}
+.icon-btn{width:38px;height:38px;border-radius:var(--radius-md);border:1px solid var(--border-tertiary);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-secondary);font-size:18px}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:14px;position:sticky;top:8px;z-index:10}
+.tab{flex:1;padding:9px 2px;text-align:center;font-size:12px;border:none;background:transparent;cursor:pointer;border-radius:6px;color:var(--text-secondary)}
+.tab.active{background:var(--bg-primary);color:var(--text-primary);font-weight:600;border:1px solid var(--border-tertiary)}
+.tab-icon{font-size:16px;display:block;margin:0 auto 3px}
+.card{background:var(--bg-primary);border:1px solid var(--border-tertiary);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px}
+.card-title{font-size:15px;font-weight:600;color:var(--text-primary);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12px;color:var(--text-secondary);font-weight:600}
+.calc-box{background:var(--c1l);border:1px solid var(--c1);border-radius:var(--radius-md);padding:12px;margin-top:10px}
+.calc-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px}
+.calc-row.total{border-top:1px solid var(--c1);margin-top:6px;padding-top:8px;font-weight:700;font-size:16px}
+.calc-label{color:var(--c1d)}
+.calc-value{color:var(--c1d);font-weight:600}
+.stat-card{background:var(--bg-secondary);border-radius:var(--radius-md);padding:12px;text-align:center}
+.stat-val{font-size:20px;font-weight:700;color:var(--text-primary)}
+.stat-label{font-size:11px;color:var(--text-secondary);margin-top:2px}
+.entry-list{display:flex;flex-direction:column;gap:8px}
+.entry-item{background:var(--bg-primary);border:1px solid var(--border-tertiary);border-radius:var(--radius-md);padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.entry-left{min-width:0}
+.entry-left .date{font-size:13px;font-weight:600;color:var(--text-primary)}
+.entry-left .place{font-size:12px;color:var(--text-secondary);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entry-left .hours{font-size:12px;color:var(--text-secondary)}
+.entry-right{text-align:right;flex-shrink:0}
+.entry-pay{font-size:16px;font-weight:700;color:var(--c1d)}
+.entry-ot{font-size:11px;color:var(--text-secondary)}
+.entry-actions{display:flex;gap:4px;margin-top:6px;justify-content:flex-end}
+.section-title{font-size:14px;font-weight:600;color:var(--text-primary);margin-bottom:10px}
+.filter-row{display:flex;gap:8px;margin-bottom:12px}
+.msg{font-size:13px;color:var(--text-secondary);text-align:center;padding:32px 16px;border:1px dashed var(--border-tertiary);border-radius:var(--radius-md)}
+.settings-section{margin-bottom:20px}
+.settings-title{font-size:12px;font-weight:700;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border-tertiary)}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border-tertiary);gap:10px}
+.settings-row:last-child{border-bottom:none}
+.settings-row-label{font-size:14px;color:var(--text-primary);font-weight:500}
+.settings-row-sub{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.settings-input{width:130px;text-align:right}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2C2C2A;color:#fff;padding:10px 18px;border-radius:var(--radius-md);font-size:13px;z-index:1000;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.2)}
+.toast.show{opacity:1}
+.stats-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.ms-summary{background:var(--c1l);border:1px solid var(--c1);border-radius:var(--radius-md);padding:14px;margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ms-val{font-size:20px;font-weight:700;color:var(--c1d)}
+.ms-label{font-size:12px;color:var(--c1d);opacity:.85}
+.install-banner{background:var(--c2l);border:1px solid var(--c2);border-radius:var(--radius-md);padding:12px;margin-bottom:12px;font-size:13px;color:#185FA5;display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media (prefers-color-scheme: dark){.install-banner{color:#85B7EB}}
+.install-close{background:none;border:none;color:inherit;font-size:18px;cursor:pointer;flex-shrink:0;line-height:1}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="toast" class="toast"></div>
+
+<script>
+const DB_KEY='ot_entries_v1';
+const SETTINGS_KEY='ot_settings_v1';
+const PW_KEY='ot_password_v1';
+let state={screen:'lock',tab:'add',entries:[],settings:{},editId:null};
+
+function loadData(){
+  try{state.entries=JSON.parse(localStorage.getItem(DB_KEY)||'[]')}catch(e){state.entries=[]}
+  try{state.settings=JSON.parse(localStorage.getItem(SETTINGS_KEY)||'{}')}catch(e){state.settings={}}
+  if(!state.settings.otRate)state.settings.otRate=30;
+  if(!state.settings.currency)state.settings.currency='Rs.';
+  if(!state.settings.appName)state.settings.appName='OT Tracker Pro';
+}
+function saveEntries(){localStorage.setItem(DB_KEY,JSON.stringify(state.entries))}
+function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(state.settings))}
+function getPassword(){return localStorage.getItem(PW_KEY)||'1234'}
+function setPassword(p){localStorage.setItem(PW_KEY,p)}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+function render(){
+  const app=document.getElementById('app');
+  app.innerHTML='';
+  if(state.screen==='lock'){renderLock(app);return}
+  renderHeader(app);
+  renderTabs(app);
+  if(state.tab==='add')renderAddTab(app);
+  else if(state.tab==='daily')renderDailyTab(app);
+  else if(state.tab==='monthly')renderMonthlyTab(app);
+  else if(state.tab==='settings')renderSettingsTab(app);
+}
+
+function renderLock(app){
+  const d=document.createElement('div');
+  d.className='lock-screen';
+  d.innerHTML=`
+    <div class="lock-icon">&#9201;</div>
+    <div style="text-align:center">
+      <div class="lock-title">${escapeHtml(state.settings.appName||'OT Tracker Pro')}</div>
+      <div class="lock-sub">Password දමා ඇතුළු වන්න</div>
+    </div>
+    <div class="pw-input-wrap">
+      <input type="password" id="pw-in" class="form-input" placeholder="Password" inputmode="numeric">
+    </div>
+    <div class="pw-error" id="pw-err"></div>
+    <button class="btn-primary" style="max-width:320px" onclick="doLogin()">ඇතුළු වන්න</button>
+  `;
+  app.appendChild(d);
+  const inp=document.getElementById('pw-in');
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+  setTimeout(()=>inp.focus(),200);
+}
+
+function doLogin(){
+  const v=document.getElementById('pw-in').value;
+  if(v===getPassword()){state.screen='main';render()}
+  else{document.getElementById('pw-err').textContent='Password වැරදියි. නැවත උත්සාහ කරන්න.'}
+}
+
+function renderHeader(app){
+  const d=document.createElement('div');
+  d.className='header';
+  const today=new Date().toLocaleDateString('si-LK',{year:'numeric',month:'long',day:'numeric'});
+  d.innerHTML=`
+    <div class="header-left">
+      <div class="header-logo">&#9201;</div>
+      <div>
+        <div class="header-title">${escapeHtml(state.settings.appName||'OT Tracker Pro')}</div>
+        <div class="header-sub">${today}</div>
+      </div>
+    </div>
+    <button class="icon-btn" title="Lock" onclick="state.screen='lock';render()">&#128274;</button>
+  `;
+  app.appendChild(d);
+}
+
+function renderTabs(app){
+  const d=document.createElement('div');
+  d.className='tabs';
+  const tabs=[['add','&#10133;','Add'],['daily','&#128197;','Daily'],['monthly','&#128202;','Monthly'],['settings','&#9881;','Settings']];
+  tabs.forEach(([id,icon,label])=>{
+    const b=document.createElement('button');
+    b.className='tab'+(state.tab===id?' active':'');
+    b.innerHTML=`<span class="tab-icon">${icon}</span>${label}`;
+    b.onclick=()=>{state.tab=id;state.editId=null;render()};
+    d.appendChild(b);
+  });
+  app.appendChild(d);
+}
+
+function escapeHtml(str){
+  const div=document.createElement('div');
+  div.textContent=str==null?'':String(str);
+  return div.innerHTML;
+}
+
+function renderAddTab(app){
+  const isEdit=state.editId!==null;
+  const entry=isEdit?state.entries.find(e=>e.id===state.editId):{};
+  const today=new Date().toISOString().split('T')[0];
+
+  const card=document.createElement('div');
+  card.className='card';
+  card.innerHTML=`
+    <div class="card-title">${isEdit?'Entry සංස්කරණය කරන්න':'නව OT Entry'}
+      ${isEdit?`<button class="btn-secondary" style="margin-left:auto;font-size:12px" onclick="state.editId=null;render()">අවලංගු කරන්න</button>`:''}
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">දිනය</label>
+        <input type="date" id="f-date" class="form-input" value="${entry.date||today}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">ස්ථානය</label>
+        <input type="text" id="f-place" class="form-input" placeholder="eg: Factory A" value="${escapeHtml(entry.place||'')}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Regular Hours</label>
+        <input type="number" id="f-whours" class="form-input" placeholder="8" min="0" max="24" step="0.5" inputmode="decimal" value="${entry.workedHours!=null?entry.workedHours:''}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">OT Hours</label>
+        <input type="number" id="f-othours" class="form-input" placeholder="2" min="0" max="24" step="0.5" inputmode="decimal" value="${entry.otHours!=null?entry.otHours:''}">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">සටහන (Optional)</label>
+        <input type="text" id="f-note" class="form-input" placeholder="විශේෂ සටහනක්..." value="${escapeHtml(entry.note||'')}">
+      </div>
+    </div>
+    <div id="calc-preview"></div>
+    <div style="margin-top:12px">
+      <button class="btn-primary" onclick="${isEdit?'updateEntry()':'saveEntry()'}">
+        ${isEdit?'Update කරන්න':'Save කරන්න'}
+      </button>
+    </div>
+  `;
+  app.appendChild(card);
+
+  document.getElementById('f-whours').addEventListener('input',calcPreview);
+  document.getElementById('f-othours').addEventListener('input',calcPreview);
+  calcPreview();
+
+  if(state.entries.length>0){
+    const recent=document.createElement('div');
+    const t=document.createElement('div');t.className='section-title';t.textContent='මෑත Entries';
+    recent.appendChild(t);
+    const list=document.createElement('div');list.className='entry-list';
+    const sorted=[...state.entries].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,6);
+    sorted.forEach(e=>list.appendChild(makeEntryItem(e)));
+    recent.appendChild(list);
+    app.appendChild(recent);
+  }
+}
+
+function calcPreview(){
+  const wh=parseFloat(document.getElementById('f-whours')?.value)||0;
+  const ot=parseFloat(document.getElementById('f-othours')?.value)||0;
+  const rate=parseFloat(state.settings.otRate)||30;
+  const cur=state.settings.currency||'Rs.';
+  const box=document.getElementById('calc-preview');
+  if(!box)return;
+  if(ot<=0&&wh<=0){box.innerHTML='';return}
+  const otUnits=ot*2;
+  const otPay=otUnits*rate;
+  const totalHours=wh+ot;
+  box.innerHTML=`
+    <div class="calc-box">
+      <div class="calc-row"><span class="calc-label">Regular Hours</span><span class="calc-value">${fmt(wh)} hrs</span></div>
+      <div class="calc-row"><span class="calc-label">OT Hours</span><span class="calc-value">${fmt(ot)} hrs</span></div>
+      <div class="calc-row"><span class="calc-label">OT Units (½hr × ${fmt(otUnits)})</span><span class="calc-value">${fmt(otUnits)} units</span></div>
+      <div class="calc-row total"><span class="calc-label">OT Pay</span><span class="calc-value">${cur}${otPay.toFixed(2)}</span></div>
+      <div class="calc-row"><span class="calc-label">Total Hours</span><span class="calc-value">${fmt(totalHours)} hrs</span></div>
+    </div>
+  `;
+}
+
+function fmt(n){return Math.round(n*100)/100}
+
+function saveEntry(){
+  const date=document.getElementById('f-date').value;
+  const place=document.getElementById('f-place').value.trim();
+  const wh=parseFloat(document.getElementById('f-whours').value)||0;
+  const ot=parseFloat(document.getElementById('f-othours').value)||0;
+  const note=document.getElementById('f-note').value.trim();
+  if(!date){toast('දිනය තෝරන්න!');return}
+  if(wh<=0&&ot<=0){toast('Hours enter කරන්න!');return}
+  const rate=parseFloat(state.settings.otRate)||30;
+  const otPay=ot*2*rate;
+  state.entries.push({id:Date.now(),date,place,workedHours:wh,otHours:ot,otPay,note});
+  saveEntries();toast('Entry save විය!');render();
+}
+
+function updateEntry(){
+  const idx=state.entries.findIndex(e=>e.id===state.editId);
+  if(idx<0)return;
+  const date=document.getElementById('f-date').value;
+  const place=document.getElementById('f-place').value.trim();
+  const wh=parseFloat(document.getElementById('f-whours').value)||0;
+  const ot=parseFloat(document.getElementById('f-othours').value)||0;
+  const note=document.getElementById('f-note').value.trim();
+  const rate=parseFloat(state.settings.otRate)||30;
+  const otPay=ot*2*rate;
+  state.entries[idx]={...state.entries[idx],date,place,workedHours:wh,otHours:ot,otPay,note};
+  saveEntries();state.editId=null;toast('Entry update විය!');render();
+}
+
+function deleteEntry(id){
+  if(!confirm('මෙම entry delete කරන්නද?'))return;
+  state.entries=state.entries.filter(e=>e.id!==id);
+  saveEntries();toast('Delete විය!');render();
+}
+
+function editEntry(id){state.editId=id;state.tab='add';render();window.scrollTo(0,0)}
+
+function makeEntryItem(e){
+  const cur=state.settings.currency||'Rs.';
+  const d=document.createElement('div');
+  d.className='entry-item';
+  const dateStr=new Date(e.date+'T00:00:00').toLocaleDateString('si-LK',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+  d.innerHTML=`
+    <div class="entry-left">
+      <div class="date">${dateStr}</div>
+      ${e.place?`<div class="place">${escapeHtml(e.place)}</div>`:''}
+      <div class="hours">Regular: ${fmt(e.workedHours)}h | OT: ${fmt(e.otHours)}h</div>
+      ${e.note?`<div class="hours">${escapeHtml(e.note)}</div>`:''}
+    </div>
+    <div class="entry-right">
+      <div class="entry-pay">${cur}${(e.otPay||0).toFixed(2)}</div>
+      <div class="entry-ot">OT pay</div>
+      <div class="entry-actions">
+        <button class="icon-btn" style="width:30px;height:30px;font-size:14px" onclick="editEntry(${e.id})">&#9999;</button>
+        <button class="icon-btn" style="width:30px;height:30px;font-size:14px;color:var(--danger)" onclick="deleteEntry(${e.id})">&#128465;</button>
+      </div>
+    </div>
+  `;
+  return d;
+}
+
+function renderDailyTab(app){
+  const today=new Date().toISOString().split('T')[0];
+  const card=document.createElement('div');
+  card.className='card';
+  card.innerHTML=`
+    <div class="card-title">Daily Report</div>
+    <div class="filter-row">
+      <input type="date" id="d-filter" value="${today}" style="flex:1">
+    </div>
+    <div id="daily-result"></div>
+  `;
+  app.appendChild(card);
+  document.getElementById('d-filter').addEventListener('change',renderDailyTable);
+  renderDailyTable();
+}
+
+function renderDailyTable(){
+  const date=document.getElementById('d-filter')?.value;
+  if(!date)return;
+  const entries=state.entries.filter(e=>e.date===date);
+  const box=document.getElementById('daily-result');
+  if(!box)return;
+  if(entries.length===0){box.innerHTML=`<div class="msg">මේ දිනයට entries නැත</div>`;return}
+  const cur=state.settings.currency||'Rs.';
+  const totalOT=entries.reduce((s,e)=>s+(e.otHours||0),0);
+  const totalPay=entries.reduce((s,e)=>s+(e.otPay||0),0);
+  const totalWorked=entries.reduce((s,e)=>s+(e.workedHours||0),0);
+  box.innerHTML=`
+    <div class="stats-grid-3">
+      <div class="stat-card"><div class="stat-val">${fmt(totalWorked)}h</div><div class="stat-label">Regular</div></div>
+      <div class="stat-card"><div class="stat-val">${fmt(totalOT)}h</div><div class="stat-label">OT Hours</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--c1d)">${cur}${totalPay.toFixed(0)}</div><div class="stat-label">OT Pay</div></div>
+    </div>
+    <div class="entry-list">${entries.map(e=>`
+      <div class="entry-item">
+        <div class="entry-left">
+          <div class="date">${e.place?escapeHtml(e.place):'—'}</div>
+          <div class="hours">Regular: ${fmt(e.workedHours)}h | OT: ${fmt(e.otHours)}h</div>
+          ${e.note?`<div class="hours">${escapeHtml(e.note)}</div>`:''}
+        </div>
+        <div class="entry-right">
+          <div class="entry-pay">${cur}${(e.otPay||0).toFixed(2)}</div>
+        </div>
+      </div>`).join('')}
+    </div>
+  `;
+}
+
+function renderMonthlyTab(app){
+  const now=new Date();
+  const card=document.createElement('div');
+  card.className='card';
+  card.innerHTML=`
+    <div class="card-title">Monthly Report</div>
+    <div class="filter-row">
+      <select id="m-month" style="flex:1">
+        ${Array.from({length:12},(_,i)=>{
+          const m=String(i+1).padStart(2,'0');
+          const name=new Date(2000,i,1).toLocaleString('si-LK',{month:'long'});
+          return `<option value="${m}" ${m===String(now.getMonth()+1).padStart(2,'0')?'selected':''}>${name}</option>`;
+        }).join('')}
+      </select>
+      <select id="m-year" style="width:100px">
+        ${[now.getFullYear()-1,now.getFullYear(),now.getFullYear()+1].map(y=>`<option value="${y}" ${y===now.getFullYear()?'selected':''}>${y}</option>`).join('')}
+      </select>
+    </div>
+    <div id="monthly-result"></div>
+  `;
+  app.appendChild(card);
+  document.getElementById('m-month').addEventListener('change',renderMonthlyReport);
+  document.getElementById('m-year').addEventListener('change',renderMonthlyReport);
+  renderMonthlyReport();
+}
+
+function renderMonthlyReport(){
+  const month=document.getElementById('m-month')?.value;
+  const year=document.getElementById('m-year')?.value;
+  if(!month||!year)return;
+  const prefix=`${year}-${month}`;
+  const entries=state.entries.filter(e=>e.date&&e.date.startsWith(prefix));
+  const box=document.getElementById('monthly-result');
+  if(!box)return;
+  if(entries.length===0){box.innerHTML=`<div class="msg">මේ මාසයට entries නැත</div>`;return}
+  const cur=state.settings.currency||'Rs.';
+  const totalOT=entries.reduce((s,e)=>s+(e.otHours||0),0);
+  const totalPay=entries.reduce((s,e)=>s+(e.otPay||0),0);
+  const totalWorked=entries.reduce((s,e)=>s+(e.workedHours||0),0);
+  const byDate={};
+  entries.forEach(e=>{if(!byDate[e.date])byDate[e.date]=[];byDate[e.date].push(e)});
+  const days=Object.keys(byDate).length;
+  box.innerHTML=`
+    <div class="ms-summary">
+      <div><div class="ms-val">${days}</div><div class="ms-label">වැඩ කළ දිනයන්</div></div>
+      <div><div class="ms-val">${fmt(totalWorked)}h</div><div class="ms-label">Regular Hours</div></div>
+      <div><div class="ms-val">${fmt(totalOT)}h</div><div class="ms-label">OT Hours</div></div>
+      <div><div class="ms-val">${cur}${totalPay.toFixed(2)}</div><div class="ms-label">OT Pay</div></div>
+    </div>
+    <div class="section-title">දිනය අනුව</div>
+    <div class="entry-list">
+      ${Object.keys(byDate).sort((a,b)=>new Date(a)-new Date(b)).map(date=>{
+        const dayEntries=byDate[date];
+        const dayOT=dayEntries.reduce((s,e)=>s+(e.otHours||0),0);
+        const dayPay=dayEntries.reduce((s,e)=>s+(e.otPay||0),0);
+        const dayW=dayEntries.reduce((s,e)=>s+(e.workedHours||0),0);
+        const dateStr=new Date(date+'T00:00:00').toLocaleDateString('si-LK',{weekday:'short',month:'short',day:'numeric'});
+        const places=[...new Set(dayEntries.map(e=>e.place).filter(Boolean))].join(', ');
+        return `<div class="entry-item">
+          <div class="entry-left">
+            <div class="date">${dateStr}</div>
+            ${places?`<div class="place">${escapeHtml(places)}</div>`:''}
+            <div class="hours">Regular: ${fmt(dayW)}h | OT: ${fmt(dayOT)}h</div>
+          </div>
+          <div class="entry-right">
+            <div class="entry-pay">${cur}${dayPay.toFixed(2)}</div>
+            <div class="entry-ot">${dayEntries.length} entry</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderSettingsTab(app){
+  const cur=state.settings;
+  const card=document.createElement('div');
+  card.className='card';
+  card.innerHTML=`
+    <div class="card-title">Settings</div>
+
+    <div class="settings-section">
+      <div class="settings-title">App Settings</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">App නාමය</div><div class="settings-row-sub">Header එකේ පෙන්වන නාමය</div></div>
+        <input type="text" id="s-name" class="settings-input" value="${escapeHtml(cur.appName||'OT Tracker Pro')}">
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Currency</div><div class="settings-row-sub">Pay display symbol</div></div>
+        <input type="text" id="s-cur" class="settings-input" value="${escapeHtml(cur.currency||'Rs.')}" style="width:80px">
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-title">OT Rate</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">OT Rate (½ hour)</div><div class="settings-row-sub">සෑම ½ hour OT එකකට ගෙවීම</div></div>
+        <input type="number" id="s-rate" class="settings-input" value="${cur.otRate||30}" min="1">
+      </div>
+      <div style="background:var(--warnl);border:1px solid var(--warn);border-radius:var(--radius-md);padding:10px;margin-top:8px;font-size:13px;color:var(--warn)">
+        <strong>Formula:</strong> OT Hours × 2 × Rate = Total Pay<br>
+        <span style="opacity:.85">උදා: 2 OT hours × 2 × Rs.30 = Rs.120</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-title">Password</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">නව Password</div></div>
+        <input type="password" id="s-pw" class="settings-input" placeholder="New password">
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Confirm</div></div>
+        <input type="password" id="s-pw2" class="settings-input" placeholder="Confirm">
+      </div>
+      <button class="btn-secondary" style="margin-top:8px;width:100%" onclick="changePassword()">Password Save කරන්න</button>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-title">Data</div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">Export Data</div><div class="settings-row-sub">JSON file එකක් ලෙස download කරන්න</div></div>
+        <button class="btn-secondary" onclick="exportData()">Export</button>
+      </div>
+      <div class="settings-row">
+        <div><div class="settings-row-label">සියල්ල Delete</div><div class="settings-row-sub" style="color:var(--danger)">Permanent ලෙස delete වේ</div></div>
+        <button class="btn-danger" onclick="clearAll()">Clear</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="margin-top:4px" onclick="saveSettingsForm()">Settings Save කරන්න</button>
+  `;
+  app.appendChild(card);
+
+  const total=state.entries.length;
+  const info=document.createElement('div');
+  info.className='card';
+  info.innerHTML=`
+    <div class="card-title">App Info</div>
+    <div style="font-size:13px;color:var(--text-secondary);line-height:2">
+      Total Entries: <strong style="color:var(--text-primary)">${total}</strong><br>
+      Storage: <strong style="color:var(--text-primary)">Offline (Phone Storage)</strong><br>
+      Version: <strong style="color:var(--text-primary)">1.0</strong>
+    </div>
+  `;
+  app.appendChild(info);
+}
+
+function saveSettingsForm(){
+  state.settings.appName=document.getElementById('s-name')?.value||'OT Tracker Pro';
+  state.settings.currency=document.getElementById('s-cur')?.value||'Rs.';
+  state.settings.otRate=parseFloat(document.getElementById('s-rate')?.value)||30;
+  saveSettings();toast('Settings save විය!');render();
+}
+
+function changePassword(){
+  const p1=document.getElementById('s-pw')?.value;
+  const p2=document.getElementById('s-pw2')?.value;
+  if(!p1){toast('Password enter කරන්න!');return}
+  if(p1!==p2){toast('Passwords match නොවේ!');return}
+  if(p1.length<4){toast('අවම 4 characters!');return}
+  setPassword(p1);toast('Password save විය!');
+  document.getElementById('s-pw').value='';document.getElementById('s-pw2').value='';
+}
+
+function exportData(){
+  const data={entries:state.entries,settings:state.settings,exported:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='ot_data_'+new Date().toISOString().split('T')[0]+'.json';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  URL.revokeObjectURL(url);toast('Data export විය!');
+}
+
+function clearAll(){
+  if(!confirm('සියලු data delete කරන්නද? මෙය undo කළ නොහැක!'))return;
+  state.entries=[];saveEntries();toast('සියල්ල delete විය!');render();
+}
+
+loadData();
+if(localStorage.getItem(PW_KEY)===null){setPassword('1234')}
+render();
+</script>
+</body>
+</html>
